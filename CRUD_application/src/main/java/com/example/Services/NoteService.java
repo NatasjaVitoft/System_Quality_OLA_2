@@ -1,4 +1,4 @@
-package com.example.Services;
+package com.example.services;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -7,78 +7,86 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.example.Models.Note;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.example.Main;
+import com.example.db.DBConnection;
+import com.example.models.Note;
 
 public class NoteService {
 
-    // Connection
+    private static final Logger LOGGER = LoggerFactory.getLogger(Main.class);
 
-    private Connection conn;
+    // Singleton - forbindelsen 
+    DBConnection dbConn = DBConnection.getInstance();
+    Connection conn = dbConn.getConnection();
 
+    // Empty default constructor
     public NoteService() {
-        // For testing purposes
     }
 
+    // A constructor for test purposes with SQL lite in-memory database
     public NoteService(Connection conn) {
         this.conn = conn;
     }
 
-    // Crud operations for Note entity would go here
-
     // CREATE
     public void createNote(Note note, Long userId) {
-        
+
+
         isNoteValid(note); 
+        isTitleUniqueForUser(note.getNoteTitle(), userId);
+        isTileValidLength(note.getNoteTitle());
 
-        String SQL = "INSERT INTO note (user_id, title, content) VALUES (?, ?, ?)";
+        String queryString = "INSERT INTO note (user_id, title, content) VALUES (?, ?, ?)";
 
-        try (PreparedStatement pstmt = conn.prepareStatement(SQL)) {
+        try (PreparedStatement pstmt = conn.prepareStatement(queryString)) {
 
             pstmt.setLong(1, userId); 
-            pstmt.setString(2, note.getNote_title());
-            pstmt.setString(3, note.getNote_description());
+            pstmt.setString(2, note.getNoteTitle());
+            pstmt.setString(3, note.getNoteDescription());
 
             pstmt.executeUpdate();
 
         } catch (SQLException e) {
-            System.out.println(e.getMessage());
+            LOGGER.error("{}", e.getMessage());
         }
     }
 
     // READ
     public Note getNoteById(Long id) {
-        String SQL = "SELECT * FROM note WHERE id = ?";
+        String queryString = "SELECT * FROM note WHERE id = ?";
         Note note = null;
 
-        try(PreparedStatement pstmt = conn.prepareStatement(SQL)) {
+        try(PreparedStatement pstmt = conn.prepareStatement(queryString)) {
 
             pstmt.setLong(1, id);
-            ResultSet rs = pstmt.executeQuery();
+            ResultSet resultSet = pstmt.executeQuery();
 
-            if (rs.next()) {
+            if (resultSet.next()) {
                 note = new Note(
-                    rs.getLong("id"),
-                    rs.getString("title"),
-                    rs.getString("content"),
-                    rs.getTimestamp("created_at")
+                    resultSet.getLong("id"),
+                    resultSet.getString("title"),
+                    resultSet.getString("content"),
+                    resultSet.getTimestamp("created_at")
                 );
             }
 
         } catch (SQLException e) {
-            System.out.println(e.getMessage());
+            LOGGER.error("Value: {}", e.getMessage());
         }
 
         return note;
     }
 
-
     // Validate note is not empty
 
     public void isNoteValid(Note note) {
-        if (note.getNote_title() == null || note.getNote_title().trim().isEmpty()) {
+        if (note.getNoteTitle() == null || note.getNoteTitle().trim().isEmpty()) {
             throw new IllegalArgumentException("Title is empty");
         }
-        if (note.getNote_description() == null || note.getNote_description().trim().isEmpty()) {
+        if (note.getNoteDescription() == null || note.getNoteDescription().trim().isEmpty()) {
             throw new IllegalArgumentException("Description is empty");
         }
     }
@@ -89,32 +97,32 @@ public class NoteService {
         
         isNoteValid(note);
 
-        String SQL = "UPDATE note SET title = ?, content = ? WHERE id = ?";
+        String queryString = "UPDATE note SET title = ?, content = ? WHERE id = ?";
 
-        try(PreparedStatement pstmt = conn.prepareStatement(SQL)) {
+        try(PreparedStatement pstmt = conn.prepareStatement(queryString)) {
 
-            pstmt.setString(1, note.getNote_title());
-            pstmt.setString(2, note.getNote_description());
-            pstmt.setLong(3, note.getNote_id());
+            pstmt.setString(1, note.getNoteTitle());
+            pstmt.setString(2, note.getNoteDescription());
+            pstmt.setLong(3, note.getNoteId());
             pstmt.executeUpdate();
 
         } catch (SQLException e) {
-            System.out.println(e.getMessage());
+            LOGGER.error("Value: {}", e.getMessage());
         }
     }
 
 
     // DELETE
     public void deleteNoteById(Long id) {
-        String SQL = "DELETE FROM note WHERE id = ?";
+        String queryString = "DELETE FROM note WHERE id = ?";
 
-        try(PreparedStatement pstmt = conn.prepareStatement(SQL)) {
+        try(PreparedStatement pstmt = conn.prepareStatement(queryString)) {
 
             pstmt.setLong(1, id);
             pstmt.executeUpdate();
 
         } catch (SQLException e) {
-            System.out.println(e.getMessage());
+            LOGGER.error("Value: {}", e.getMessage());
         }
     }
 
@@ -122,26 +130,72 @@ public class NoteService {
     // GET ALL NODES
 
     public List<Note> getAllNotes() {
-        String SQL = "SELECT * FROM note";
+        String queryString = "SELECT * FROM note";
         List<Note> notes = new ArrayList<>();
 
-        try(PreparedStatement pstmt = conn.prepareStatement(SQL);
-            ResultSet rs = pstmt.executeQuery()) {
+        try(PreparedStatement pstmt = conn.prepareStatement(queryString);
+            ResultSet resultSet = pstmt.executeQuery()) {
 
-            while (rs.next()) {
+            while (resultSet.next()) {
                 Note note = new Note(
-                    rs.getLong("id"),
-                    rs.getString("title"),
-                    rs.getString("content"),
-                    rs.getTimestamp("created_at")
+                    resultSet.getLong("id"),
+                    resultSet.getString("title"),
+                    resultSet.getString("content"),
+                    resultSet.getTimestamp("created_at")
                 );
                 notes.add(note);
             }
 
         } catch (SQLException e) {
-            System.out.println(e.getMessage());
+            LOGGER.error("Value: {}", e.getMessage());
         }
 
         return notes;
     }
+
+    // Check Unqiue Title for User  (extra business rule)
+
+    public boolean isTitleUniqueForUser(String title, Long userId) {
+        
+        String queryString = "SELECT COUNT(*) AS count FROM note WHERE title = ? AND user_id = ?";
+        try (PreparedStatement pstmt = conn.prepareStatement(queryString)) {
+            pstmt.setString(1, title);
+            pstmt.setLong(2, userId);
+            ResultSet resultSet = pstmt.executeQuery();
+            if (resultSet.next()) {
+                return resultSet.getInt("count") == 0; 
+            }
+        } catch (SQLException e) {
+            LOGGER.error("Value: {}", e.getMessage());
+        }
+        return false; 
+    }
+
+    // Check length of title (extra business rule) 
+
+    public boolean isTileValidLength(String title) {
+
+        if (title != null && title.length() <= 20) {
+            return true;
+        } else {
+            throw new IllegalArgumentException("Title is too long or null");
+        }
+    }
+
+    // Only 5 notes pr user (extra business rule)
+
+    public boolean canUserCreateMoreNotes(Long userId) {
+        String queryString = "SELECT COUNT(*) AS count FROM note WHERE user_id = ?";
+        try (PreparedStatement pstmt = conn.prepareStatement(queryString)) {
+            pstmt.setLong(1, userId);
+            ResultSet resultSet = pstmt.executeQuery();
+            if (resultSet.next()) {
+                return resultSet.getInt("count") <= 5; 
+            }
+        } catch (SQLException e) {
+            LOGGER.error("Value: {}", e.getMessage());
+        }
+        return false; 
+    }
 }
+

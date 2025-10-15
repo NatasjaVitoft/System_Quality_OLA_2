@@ -1,54 +1,54 @@
-package com.example.Models;
+package com.example.models;
 
 import java.sql.Timestamp;
 
 public class Note {
     
-    private Long note_id;
-    private String note_title;
-    private String note_description;
-    private Timestamp created_at;
+    private Long noteId;
+    private String noteTitle;
+    private String noteDescription;
+    private Timestamp createdAt;
 
     public Note() {
 
     }
 
-    public Note(Long note_id, String note_title, String note_description, Timestamp created_at) {
-        this.note_id = note_id;
-        this.note_title = note_title;
-        this.note_description = note_description;
-        this.created_at = created_at;
+    public Note(final Long noteId, String noteTitle, String noteDescription, Timestamp createdAt) {
+        this.noteId = noteId;
+        this.noteTitle = noteTitle;
+        this.noteDescription = noteDescription;
+        this.createdAt = createdAt;
     }
 
-    public Long getNote_id() {
-        return note_id;
+    public Long getNoteId() {
+        return noteId;
     }
 
-    public void setNote_id(Long note_id) {
-        this.note_id = note_id;
+    public void setNoteId(final Long noteId) {
+        this.noteId = noteId;
     }
 
-    public String getNote_title() {
-        return note_title;
+    public String getNoteTitle() {
+        return noteTitle;
     }
 
-    public void setNote_title(String note_title) {
-        this.note_title = note_title;
+    public void setNoteTitle(String noteTitle) {
+        this.noteTitle = noteTitle;
     }
 
-    public String getNote_description() {
-        return note_description;
+    public String getNoteDescription() {
+        return noteDescription;
     }
 
-    public void setNote_description(String note_description) {
-        this.note_description = note_description;
+    public void setNoteDescription(String noteDescription) {
+        this.noteDescription = noteDescription;
     }
 
-    public Timestamp getCreated_at() {
-        return created_at;
+    public Timestamp getCreatedAt() {
+        return createdAt;
     }
 
-    public void setCreated_at(Timestamp created_at) {
-        this.created_at = created_at;
+    public void setCreatedAt(Timestamp createdAt) {
+        this.createdAt = createdAt;
     }
 }

@@ -22,7 +22,7 @@ public class APITest {
     @BeforeAll   
     public static void setup() {
         app = Javalin.create().start(0); // A random free port
-        new com.example.Controllers.NoteController().registerRoutes(app);
+        new com.example.controllers.NoteController().registerRoutes(app);
         client = HttpClient.newHttpClient();
         baseUri = "http://localhost:" + app.port();
     }
@@ -49,7 +49,7 @@ public class APITest {
     @Test
     public void testGetNoteById() throws Exception {
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(new java.net.URI(baseUri + "/api/notes/3"))
+                .uri(new java.net.URI(baseUri + "/api/notes/2"))
                 .GET()
                 .build();
 
@@ -58,18 +58,35 @@ public class APITest {
         assertEquals(200, response.statusCode()); 
     }
 
+    // TEST UPDATE
     /* 
+    @Test
+    public void testUpdateNote() throws Exception {
+        
+        String jsonBody = "{\"note_title\":\"Updated Title\",\"note_description\":\"Updated Description\"}";
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(new java.net.URI(baseUri + "/api/notes/4"))
+                .header("Content-Type", "application/json")
+                .PUT(HttpRequest.BodyPublishers.ofString(jsonBody))
+                .build();
+
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+        assertEquals(200, response.statusCode());
+    } */
+   
     // Test API delete note (that still dosent have security)
+    /* 
     @Test
     public void testDeleteNote() throws Exception {
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(new java.net.URI(baseUri + "/api/notes/2"))
+                .uri(new java.net.URI(baseUri + "/api/notes/3"))
                 .DELETE()
                 .build();
 
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
         assertEquals(200, response.statusCode());
-    }
-    */
+    } */
 }

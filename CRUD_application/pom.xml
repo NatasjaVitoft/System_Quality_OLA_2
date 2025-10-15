@@ -63,6 +63,26 @@
             <artifactId>jackson-databind</artifactId>
             <version>2.16.1</version>
         </dependency>
+
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <version>5.6.0</version> <!-- latest Mockito -->
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>net.bytebuddy</groupId>
+            <artifactId>byte-buddy</artifactId>
+            <version>1.15.4</version> <!-- check latest -->
+        </dependency>
+
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-junit-jupiter</artifactId>
+            <version>5.5.0</version>
+            <scope>test</scope>
+        </dependency>
+        
     </dependencies>
 
     <build>
@@ -105,6 +125,12 @@
                         <goals>
                             <goal>report</goal>
                         </goals>
+                        <configuration>
+                            <excludes>
+                                <exclude>com/example/Main*.class</exclude>
+                                <exclude>com/example/Services/AuthenticationService*.class</exclude>
+                            </excludes>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>
@@ -119,6 +145,37 @@
                     <mainClass>com.example.Main</mainClass>
                 </configuration>
             </plugin>
+
+
+<plugin>
+    <groupId>org.apache.maven.plugins</groupId>
+    <artifactId>maven-pmd-plugin</artifactId>
+    <version>3.21.0</version>
+    <configuration>
+        <targetJdk>17</targetJdk>
+        <rulesets>
+            <!-- Best practices -->
+            <ruleset>category/java/bestpractices.xml</ruleset>
+            <!-- Code style -->
+            <ruleset>category/java/codestyle.xml</ruleset>
+            <!-- Possible bugs -->
+            <ruleset>category/java/errorprone.xml</ruleset>
+            <!-- Performance -->
+            <ruleset>category/java/performance.xml</ruleset>
+        </rulesets>
+    </configuration>
+    <executions>
+        <execution>
+            <phase>verify</phase>
+            <goals>
+                <goal>check</goal>
+            </goals>
+        </execution>
+    </executions>
+</plugin>
+
+
+
         </plugins>
     </build>
 </project>

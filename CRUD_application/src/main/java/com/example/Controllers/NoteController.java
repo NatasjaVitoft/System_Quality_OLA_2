@@ -1,27 +1,23 @@
-package com.example.Controllers;
+package com.example.controllers;
 
-import java.sql.Connection;
 import java.util.List;
 
-import com.example.DB.db_con;
-import com.example.Models.Note;
-import com.example.Services.AuthenticationService;
-import com.example.Services.NoteService;
+import com.example.models.Note;
+import com.example.services.AuthenticationService;
+import com.example.services.NoteService;
 
 import io.javalin.Javalin;
 
 public class NoteController {
 
-    // Database connection 
+    private final NoteService noteService = new NoteService(); 
+    private final AuthenticationService as = new AuthenticationService();
 
-    Connection conn = db_con.getConnection();
+    // Empty constructor
 
-    private final NoteService noteService = new NoteService(conn);
-    private final AuthenticationService authenticationService = new AuthenticationService();
+    public NoteController() {}
 
-    // This method will register all endpoints on the app
-    public void registerRoutes(Javalin app) {
-
+    public void registerRoutes(final Javalin app) {
 
         // Home
         app.post("/", ctx -> {
@@ -30,9 +26,10 @@ public class NoteController {
 
         // Create Note
         app.post("/api/notes", ctx -> {
-
-            Long userId = authenticationService.authenticateUser(ctx);
-            if(userId == null) return;
+            Long userId = as.authenticateUser(ctx);
+            if (userId == null) {
+                return;
+            }
 
             Note note = ctx.bodyAsClass(Note.class);
             noteService.createNote(note, userId);
@@ -47,8 +44,8 @@ public class NoteController {
 
         // Get note by ID
         app.get("/api/notes/{id}", ctx -> {
-            Long id = Long.valueOf(ctx.pathParam("id"));
-            Note note = noteService.getNoteById(id);
+            Long noteId = Long.valueOf(ctx.pathParam("id"));
+            Note note = noteService.getNoteById(noteId);
             if (note != null) {
                 ctx.json(note);
             } else {
@@ -58,23 +55,18 @@ public class NoteController {
 
         // Update note
         app.put("/api/notes/{id}", ctx -> {
-            Long id = Long.valueOf(ctx.pathParam("id"));
+            Long noteId = Long.valueOf(ctx.pathParam("id"));
             Note note = ctx.bodyAsClass(Note.class);
-            note.setNote_id(id);
+            note.setNoteId(noteId);
             noteService.updateNote(note);
             ctx.json("{\"message\":\"Note updated\"}");
         });
 
         // Delete note
         app.delete("/api/notes/{id}", ctx -> {
-            Long id = Long.valueOf(ctx.pathParam("id"));
-            noteService.deleteNoteById(id);
+            Long noteId = Long.valueOf(ctx.pathParam("id"));
+            noteService.deleteNoteById(noteId);
             ctx.json("{\"message\":\"Note deleted\"}");
         });
     }
-
-    public Connection getConn() {
-        return conn;
-    }
 }
-

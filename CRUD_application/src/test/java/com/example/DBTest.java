@@ -8,7 +8,9 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.example.Services.NoteService;
+import com.example.models.Note;
+import com.example.services.NoteService;
+
 
 public class DBTest {
 
@@ -66,6 +68,24 @@ public class DBTest {
         Long noteId = 1L; 
         noteService.deleteNoteById(noteId);
         assert(noteService.getNoteById(noteId) == null);
+    }
+
+    @Test
+    public void testIsTitleUniqueForUser() {
+
+        // Create a note for user 1
+        Note note = new Note();
+        note.setNoteTitle("TEST");
+        note.setNoteDescription("TEST");
+        noteService.createNote(note, 1L);
+
+        // Check for user 1 → should NOT be unique
+        boolean uniqueForUser1 = noteService.isTitleUniqueForUser("TEST", 1L);
+        assert !uniqueForUser1; // false, because title exists
+
+        // Check for user 2 → should be unique
+        boolean uniqueForUser2 = noteService.isTitleUniqueForUser("TEST", 2L);
+        assert uniqueForUser2; // true, because different user
     }
 }
 
